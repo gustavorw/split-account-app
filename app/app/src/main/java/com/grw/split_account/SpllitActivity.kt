@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -134,9 +133,6 @@ fun SplitScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FilledTonalButton(onClick = onNewSplit) {
-                        Text("Criar primeiro rateio", style = MaterialTheme.typography.labelLarge)
-                    }
                 }
             }
         } else {
