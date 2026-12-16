@@ -88,7 +88,15 @@ class MainActivity : ComponentActivity() {
                     composable("splits") {
                         SplitScreen(
                             onBack = { navController.popBackStack() },
+                            onNewSplit = { navController.navigate("create_split") },
                             onSplitClick = { splitId -> /* TODO */ },
+                        )
+                    }
+                    composable("create_split") {
+                        CreateSplitScreen(
+                            onBack = { navController.popBackStack() },
+                            onNavigateToPersons = { navController.navigate("register") },
+                            onSplitCreated = { navController.popBackStack() },
                         )
                     }
                 }

@@ -8,21 +8,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ReceiptLong
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -32,27 +25,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.window.Dialog
 import com.grw.split_account.ui.splits.SplitViewModel
 import com.grw.split_account.ui.theme.MoneyTextStyles
 import com.grw.split_account.ui.theme.SplitAccountTheme
@@ -71,13 +56,12 @@ data class SplitItemUi(
 @Composable
 fun SplitScreen(
     onBack: () -> Unit,
+    onNewSplit: () -> Unit,
     onSplitClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     splitViewModel: SplitViewModel = viewModel(),
 ) {
     val splits by splitViewModel.splits.collectAsState(initial = emptyList())
-    var showNewSplitDialog by remember { mutableStateOf(false) }
-    var newSplitName by remember { mutableStateOf("") }
 
     Scaffold(
         modifier = modifier,
@@ -109,7 +93,7 @@ fun SplitScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { showNewSplitDialog = true },
+                onClick = onNewSplit,
                 shape = MaterialTheme.shapes.medium, // 16.dp
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -150,7 +134,7 @@ fun SplitScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FilledTonalButton(onClick = { showNewSplitDialog = true }) {
+                    FilledTonalButton(onClick = onNewSplit) {
                         Text("Criar primeiro rateio", style = MaterialTheme.typography.labelLarge)
                     }
                 }
@@ -173,83 +157,6 @@ fun SplitScreen(
                         split = split,
                         onClick = { onSplitClick(split.id) },
                     )
-                }
-            }
-        }
-    }
-
-    if (showNewSplitDialog) {
-        Dialog(onDismissRequest = {
-            showNewSplitDialog = false
-            newSplitName = ""
-        }) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 340.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shadowElevation = 8.dp,
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        text = "Novo Rateio",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    OutlinedTextField(
-                        value = newSplitName,
-                        onValueChange = { newSplitName = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Nome do rateio") },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        ),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TextButton(
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            onClick = {
-                                showNewSplitDialog = false
-                                newSplitName = ""
-                            },
-                        ) {
-                            Text(
-                                text = "Cancelar",
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Button(
-                            modifier = Modifier.height(48.dp),
-                            shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                            enabled = newSplitName.isNotBlank(),
-                            onClick = {
-                                splitViewModel.addSplit(newSplitName)
-                                showNewSplitDialog = false
-                                newSplitName = ""
-                            },
-                        ) {
-                            Text("Criar", style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
                 }
             }
         }
@@ -324,7 +231,10 @@ private fun Long.formatCurrency(): String {
 @Composable
 private fun SplitScreenPreview() {
     SplitAccountTheme {
-        // Preview uses SplitScreen without viewModel parameter or with mock data if needed
-        // Since SplitScreen now uses viewModel() by default, let's also support preview or mock
+        SplitScreen(
+            onBack = {},
+            onNewSplit = {},
+            onSplitClick = {},
+        )
     }
 }
