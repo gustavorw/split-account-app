@@ -29,6 +29,11 @@ Ana, Bruno e Carla dividiram um jantar de R$ 120,00. Só Ana e Bruno pediram beb
 
 Abra a pasta [app](app/) no Android Studio, aguarde a sincronização do Gradle e execute o módulo `app` em um aparelho ou emulador com Android 13 (API 33) ou superior.
 
+## Participantes do projeto
+
+- [Gustavo Rodrigues](https://www.linkedin.com/in/gustavo-rodrigues-644a35192/)
+- [Ronnildo Rodrigues](https://www.linkedin.com/in/ronnildo-rodrigues/)
+
 ## Licença
 
 Este projeto usa a [licença MIT](LICENSE).
