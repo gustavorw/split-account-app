@@ -79,11 +79,21 @@ class CreateExpenseViewModel(
 
     fun updateSharedWithAll(shared: Boolean) {
         _sharedWithAll.value = shared
+        if (shared) {
+            _selectedIds.value = emptySet()
+        }
     }
 
     fun toggleParticipant(personId: Long) {
         _selectedIds.update { current ->
-            if (personId in current) current - personId else current + personId
+            val next = if (personId in current) current - personId else current + personId
+            val allPersonIds = _participants.value.map { it.id }.toSet()
+            if (allPersonIds.isNotEmpty() && next == allPersonIds) {
+                _sharedWithAll.value = true
+                emptySet()
+            } else {
+                next
+            }
         }
     }
 
