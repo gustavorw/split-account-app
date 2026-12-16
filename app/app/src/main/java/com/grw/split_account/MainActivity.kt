@@ -79,11 +79,17 @@ class MainActivity : ComponentActivity() {
                     composable("home") {
                         HomeScreen(
                             onOpenRegister = { navController.navigate("register") },
-                            onSplitsClick = {},
+                            onSplitsClick = { navController.navigate("splits") },
                         )
                     }
                     composable("register") {
                         RegisterScreen(onBack = { navController.popBackStack() })
+                    }
+                    composable("splits") {
+                        SplitScreen(
+                            onBack = { navController.popBackStack() },
+                            onSplitClick = { splitId -> /* TODO */ },
+                        )
                     }
                 }
             }

@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.grw.split_account.data.local.entity.SplitEntity
 import com.grw.split_account.data.local.entity.SplitParticipantEntity
+import com.grw.split_account.data.local.relation.SplitWithDetails
 import com.grw.split_account.data.local.relation.SplitWithExpenses
 import com.grw.split_account.data.local.relation.SplitWithParticipants
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +31,10 @@ interface SplitDao {
 
     @Query("SELECT * FROM split ORDER BY created_at DESC")
     fun getAllSplits(): Flow<List<SplitEntity>>
+
+    @Transaction
+    @Query("SELECT * FROM split ORDER BY created_at DESC")
+    fun getAllSplitsWithDetails(): Flow<List<SplitWithDetails>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertParticipant(crossRef: SplitParticipantEntity): Long
