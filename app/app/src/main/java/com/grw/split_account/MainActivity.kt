@@ -59,9 +59,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.grw.split_account.data.local.entity.PersonEntity
 import com.grw.split_account.ui.components.HomeMenuCard
 import com.grw.split_account.ui.register.RegisterViewModel
@@ -104,8 +106,25 @@ class MainActivity : ComponentActivity() {
                         SplitDetailsScreen(
                             splitId = splitId,
                             onBack = { navController.popBackStack() },
-                            onNewExpense = { /* TODO */ },
-                            onEditExpense = { expenseId -> /* TODO */ },
+                            onNewExpense = { navController.navigate("create_expense/$splitId") },
+                            onEditExpense = { expenseId -> navController.navigate("create_expense/$splitId?expenseId=$expenseId") },
+                        )
+                    }
+                    composable(
+                        route = "create_expense/{splitId}?expenseId={expenseId}",
+                        arguments = listOf(
+                            navArgument("splitId") { type = NavType.LongType },
+                            navArgument("expenseId") { type = NavType.LongType; defaultValue = -1L }
+                        )
+                    ) { backStackEntry ->
+                        val splitId = backStackEntry.arguments?.getLong("splitId") ?: 0L
+                        val rawExpenseId = backStackEntry.arguments?.getLong("expenseId") ?: -1L
+                        val expenseId = if (rawExpenseId > 0L) rawExpenseId else null
+                        CreateExpenseScreen(
+                            splitId = splitId,
+                            expenseId = expenseId,
+                            onBack = { navController.popBackStack() },
+                            onExpenseSaved = { navController.popBackStack() },
                         )
                     }
                 }

@@ -57,6 +57,7 @@ fun CreateSplitScreen(
     viewModel: CreateSplitViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isSubmitting by viewModel.isSubmitting.collectAsState()
 
     Scaffold(
         modifier = modifier,
@@ -94,7 +95,7 @@ fun CreateSplitScreen(
                         onClick = {
                             viewModel.onEvent(CreateSplitEvent.CreateClick, onSplitCreated)
                         },
-                        enabled = uiState.canCreate,
+                        enabled = uiState.canCreate && !isSubmitting,
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,

@@ -36,6 +36,9 @@ class CreateSplitViewModel(application: Application) : AndroidViewModel(applicat
     private val _uiState = MutableStateFlow(CreateSplitUiState())
     val uiState: StateFlow<CreateSplitUiState> = _uiState.asStateFlow()
 
+    private val _isSubmitting = MutableStateFlow(false)
+    val isSubmitting: StateFlow<Boolean> = _isSubmitting.asStateFlow()
+
     init {
         viewModelScope.launch {
             personDao.getAllPersons().collect { persons ->
@@ -61,14 +64,19 @@ class CreateSplitViewModel(application: Application) : AndroidViewModel(applicat
             }
             CreateSplitEvent.CreateClick -> {
                 val state = _uiState.value
-                if (!state.canCreate) return
+                if (!state.canCreate || _isSubmitting.value) return
+                _isSubmitting.value = true
                 viewModelScope.launch {
-                    val splitId = splitDao.insertSplit(SplitEntity(name = state.splitName.trim()))
-                    val participants = state.selectedIds.map { personId ->
-                        SplitParticipantEntity(splitId = splitId, personId = personId)
+                    try {
+                        val splitId = splitDao.insertSplit(SplitEntity(name = state.splitName.trim()))
+                        val participants = state.selectedIds.map { personId ->
+                            SplitParticipantEntity(splitId = splitId, personId = personId)
+                        }
+                        splitDao.insertParticipants(participants)
+                        onSuccess()
+                    } finally {
+                        _isSubmitting.value = false
                     }
-                    splitDao.insertParticipants(participants)
-                    onSuccess()
                 }
             }
         }
