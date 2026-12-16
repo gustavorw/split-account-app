@@ -50,7 +50,7 @@ interface SplitDao {
 
     @Transaction
     @Query("SELECT * FROM split WHERE id = :splitId")
-    fun getSplitWithParticipants(splitId: Long): Flow<SplitWithParticipants?>
+    fun getSplitWithDetails(splitId: Long): Flow<SplitWithDetails?>
 
     @Transaction
     @Query("SELECT * FROM split WHERE id = :splitId")

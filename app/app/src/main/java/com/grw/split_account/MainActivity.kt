@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
                         SplitScreen(
                             onBack = { navController.popBackStack() },
                             onNewSplit = { navController.navigate("create_split") },
-                            onSplitClick = { splitId -> /* TODO */ },
+                            onSplitClick = { splitId -> navController.navigate("split_details/$splitId") },
                         )
                     }
                     composable("create_split") {
@@ -97,6 +97,15 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onNavigateToPersons = { navController.navigate("register") },
                             onSplitCreated = { navController.popBackStack() },
+                        )
+                    }
+                    composable("split_details/{splitId}") { backStackEntry ->
+                        val splitId = backStackEntry.arguments?.getString("splitId")?.toLongOrNull() ?: 0L
+                        SplitDetailsScreen(
+                            splitId = splitId,
+                            onBack = { navController.popBackStack() },
+                            onNewExpense = { /* TODO */ },
+                            onEditExpense = { expenseId -> /* TODO */ },
                         )
                     }
                 }
